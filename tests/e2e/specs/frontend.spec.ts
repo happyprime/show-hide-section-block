@@ -127,6 +127,9 @@ test.describe( 'Show / Hide Section block — front end', () => {
 		await expect( toggleAll ).toHaveText( 'Open all' );
 		await expect( toggleAll ).toHaveAttribute( 'aria-expanded', 'false' );
 
+		// Saved without a `type`, the button would submit an enclosing form.
+		await expect( toggleAll ).toHaveAttribute( 'type', 'button' );
+
 		// Opening all reveals both sections' content.
 		await toggleAll.click();
 		await expect( page.getByText( 'First hidden body.' ) ).toBeVisible();

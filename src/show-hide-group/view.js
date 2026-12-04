@@ -11,6 +11,9 @@ const handleToggleButtons = () => {
 	);
 
 	toggles.forEach((toggle) => {
+		// The saved button has no `type`. Inside a form it would submit it.
+		toggle.type = 'button';
+
 		// The saved label is untranslated so that saved markup does not
 		// depend on the editor's locale.
 		toggle.textContent = __('Open all', 'show-hide-section-block');
