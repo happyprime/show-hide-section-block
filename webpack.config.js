@@ -53,9 +53,9 @@ module.exports = {
 					options: {
 						presets: [
 							'@babel/preset-env',
-							// Babel 8 defaults to the automatic runtime, which
-							// needs the react-jsx-runtime script from WordPress
-							// 6.6. The plugin supports 6.4.
+							// The classic runtime compiles JSX to calls on the
+							// global `React`. Babel 8 defaults to the automatic
+							// runtime, which loads `react-jsx-runtime` instead.
 							[
 								'@babel/preset-react',
 								{ runtime: 'classic', development: false },

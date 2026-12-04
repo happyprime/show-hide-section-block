@@ -48,7 +48,11 @@ const Edit = (props) => {
 				{hasToggle && (
 					// Sections are always expanded in the editor, so the
 					// button is a preview of the front-end control only.
-					<button className="toggle-all" aria-expanded="false">
+					<button
+						type="button"
+						className="toggle-all"
+						aria-expanded="false"
+					>
 						{__('Open all', 'show-hide-section-block')}
 					</button>
 				)}

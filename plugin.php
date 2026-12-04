@@ -10,7 +10,7 @@
  * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
  * Text Domain: show-hide-section-block
  * Domain Path: /languages
- * Requires at least: 6.4
+ * Requires at least: 6.8
  * Requires PHP: 7.4
  *
  * This program is free software; you can redistribute it and/or modify

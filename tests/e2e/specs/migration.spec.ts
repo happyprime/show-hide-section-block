@@ -6,13 +6,19 @@
  * migrate each section to the summary + details inner blocks without a
  * validation failure and without losing the section's own attributes.
  *
+ * WordPress 7.1 keeps a block's anchor in its comment. Older versions wrote
+ * it only to the element's `id`, and core recovers it from there for a block
+ * type or deprecation entry that declares `supports.anchor`. Both shapes must
+ * stay valid.
+ *
  * @package show-hide-section-block
  */
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 
 /**
- * Markup as saved by 2.0.3: one section with an anchor and wide alignment,
- * one with an empty summary.
+ * Markup as saved by 2.0.3: one section with wide alignment and its anchor in
+ * the block comment, one with an empty summary, and one with its anchor only
+ * in the HTML.
  */
 const LEGACY_CONTENT = `<!-- wp:happyprime/show-hide-group -->
 <div class="wp-block-happyprime-show-hide-group"><!-- wp:happyprime/show-hide-section {"anchor":"legacy-anchor","align":"wide"} -->
@@ -25,6 +31,30 @@ const LEGACY_CONTENT = `<!-- wp:happyprime/show-hide-group -->
 <details class="wp-block-happyprime-show-hide-section"><summary></summary><!-- wp:paragraph -->
 <p>Body under an empty summary.</p>
 <!-- /wp:paragraph --></details>
+<!-- /wp:happyprime/show-hide-section -->
+
+<!-- wp:happyprime/show-hide-section {"align":"wide"} -->
+<details id="html-anchor" class="wp-block-happyprime-show-hide-section alignwide"><summary>Anchor in the HTML</summary><!-- wp:paragraph -->
+<p>Body under an HTML-only anchor.</p>
+<!-- /wp:paragraph --></details>
+<!-- /wp:happyprime/show-hide-section --></div>
+<!-- /wp:happyprime/show-hide-group -->`;
+
+/**
+ * Current markup as an older WordPress saved it: the section's anchor is only
+ * in the HTML.
+ */
+const HTML_ANCHOR_CONTENT = `<!-- wp:happyprime/show-hide-group -->
+<div class="wp-block-happyprime-show-hide-group"><!-- wp:happyprime/show-hide-section -->
+<details id="html-anchor" class="wp-block-happyprime-show-hide-section"><!-- wp:happyprime/show-hide-summary -->
+<summary class="wp-block-happyprime-show-hide-summary">Anchor in the HTML</summary>
+<!-- /wp:happyprime/show-hide-summary -->
+
+<!-- wp:happyprime/show-hide-details -->
+<!-- wp:paragraph -->
+<p>Body under an HTML-only anchor.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:happyprime/show-hide-details --></details>
 <!-- /wp:happyprime/show-hide-section --></div>
 <!-- /wp:happyprime/show-hide-group -->`;
 
@@ -45,11 +75,11 @@ test.describe( 'Show / Hide Section block — 2.x migration', () => {
 		const [ group ] = await editor.getBlocks( { full: true } );
 		expect( group.name ).toBe( 'happyprime/show-hide-group' );
 		expect( group.isValid ).toBe( true );
-		expect( group.innerBlocks ).toHaveLength( 2 );
+		expect( group.innerBlocks ).toHaveLength( 3 );
 
-		const [ anchored, emptySummary ] = group.innerBlocks;
+		const [ anchored, emptySummary, htmlAnchored ] = group.innerBlocks;
 
-		for ( const section of [ anchored, emptySummary ] ) {
+		for ( const section of [ anchored, emptySummary, htmlAnchored ] ) {
 			expect( section.name ).toBe( 'happyprime/show-hide-section' );
 			expect( section.isValid ).toBe( true );
 			expect(
@@ -77,6 +107,41 @@ test.describe( 'Show / Hide Section block — 2.x migration', () => {
 		expect(
 			emptySummary.innerBlocks[ 1 ].innerBlocks[ 0 ].attributes.content
 		).toBe( 'Body under an empty summary.' );
+
+		// An anchor that was only in the HTML is recovered and kept.
+		expect( htmlAnchored.attributes.anchor ).toBe( 'html-anchor' );
+		expect( htmlAnchored.attributes.align ).toBe( 'wide' );
+		expect( htmlAnchored.innerBlocks[ 0 ].attributes.summary ).toBe(
+			'Anchor in the HTML'
+		);
+		expect( await editor.getEditedPostContent() ).toContain(
+			'id="html-anchor"'
+		);
+	} );
+
+	test( 'a current section keeps an anchor that is only in its HTML', async ( {
+		admin,
+		editor,
+		requestUtils,
+	} ) => {
+		const post = await requestUtils.createPost( {
+			title: 'Anchor only in the HTML',
+			content: HTML_ANCHOR_CONTENT,
+			status: 'draft',
+		} );
+
+		await admin.editPost( post.id );
+
+		const [ group ] = await editor.getBlocks( { full: true } );
+		const [ section ] = group.innerBlocks;
+
+		expect( group.isValid ).toBe( true );
+		expect( section.name ).toBe( 'happyprime/show-hide-section' );
+		expect( section.isValid ).toBe( true );
+		expect( section.attributes.anchor ).toBe( 'html-anchor' );
+		expect( await editor.getEditedPostContent() ).toContain(
+			'id="html-anchor"'
+		);
 	} );
 
 	test( 'a group saved under a translated label migrates', async ( {
