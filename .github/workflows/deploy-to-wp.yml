@@ -3,6 +3,10 @@ on:
     push:
         tags:
             - '*'
+# The deploy goes to SVN with its own credentials. The job only reads the
+# repository, so the token third-party actions receive is read-only.
+permissions:
+    contents: read
 jobs:
     tag:
         name: New tag

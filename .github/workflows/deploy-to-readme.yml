@@ -2,6 +2,10 @@ name: Update readme.txt and assets
 on:
     push:
         branches: [trunk]
+# The deploy goes to SVN with its own credentials. The job only reads the
+# repository, so the token third-party actions receive is read-only.
+permissions:
+    contents: read
 jobs:
     trunk:
         name: Push to trunk
