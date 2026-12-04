@@ -55,5 +55,12 @@
     "env:destroy": "wp-env destroy",
     "env:cli": "wp-env run cli",
     "env:logs": "wp-env logs"
+  },
+  "overrides": {
+    "ws": "^8.23.1",
+    "qs": "^6.17.1",
+    "isomorphic-git": "^1.45.1",
+    "minimatch": "^11.0.10",
+    "rimraf": "^6.1.4"
   }
 }
